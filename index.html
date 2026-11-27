@@ -1,23 +1,25 @@
 <!doctype html><html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel de Ingresos · Innovate Solutions</title>
+<title>Panel · Innovate Solutions</title>
 <style>
-  :root{--bg:#0d1b2a;--card:#14263b;--teal:#14b8a6;--ink:#e8eef4;--mut:#90a4b8;--line:#223449;--good:#34d399;}
-  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  :root{--bg:#0d1b2a;--card:#14263b;--teal:#14b8a6;--ink:#e8eef4;--mut:#90a4b8;--line:#223449;--good:#34d399;--warn:#f0a35e;--bad:#f87171;}
+  *{box-sizing:border-box} html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
   a{color:var(--teal)}
-  .wrap{max-width:960px;margin:0 auto;padding:16px}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
   .center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
   h1{font-size:20px;margin:0 0 4px} h2{font-size:15px;color:var(--mut);font-weight:600;margin:18px 0 10px}
   .brand{font-weight:800;letter-spacing:.3px} .brand span{color:var(--teal)}
   label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-  input,select{width:100%;padding:11px 12px;background:#0f2033;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px}
+  input,select,textarea{width:100%;padding:11px 12px;background:#0f2033;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px;font-family:inherit}
   button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:700;background:var(--teal);color:#042f2c}
   button.ghost{background:transparent;color:var(--teal);border:1px solid var(--teal);font-weight:600}
-  button.dang{background:transparent;color:#f87171;border:1px solid #512; padding:6px 9px;font-size:12px}
+  button.dang{background:transparent;color:var(--bad);border:1px solid #512;padding:6px 9px;font-size:12px}
+  button.sm{padding:7px 10px;font-size:13px}
   .row{display:flex;gap:10px;flex-wrap:wrap} .row>*{flex:1;min-width:120px}
   .err{color:#fca5a5;font-size:13px;margin-top:10px;min-height:16px}
-  .hide{display:none}
+  .hide{display:none!important}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
   .stat .n{font-size:22px;font-weight:800} .stat .l{font-size:12px;color:var(--mut)}
@@ -26,21 +28,61 @@
   .app .n{font-size:18px;font-weight:800;color:var(--good)} .app .l{font-size:12px;color:var(--mut)}
   table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
   th{color:var(--mut);font-weight:600;font-size:12px} .mono{font-variant-numeric:tabular-nums}
-  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
   .pill{font-size:12px;color:var(--mut)}
   .muted{color:var(--mut);font-size:13px}
+  /* tabs */
+  .tabs{display:flex;gap:6px;background:#0f2033;border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{flex:1;min-width:120px;background:transparent;color:var(--mut);font-weight:700;border-radius:8px;padding:9px 8px}
+  .tabs button.on{background:var(--teal);color:#042f2c}
+  .tabs .b{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:#512;color:#fff;font-size:11px}
+  .tabs button.on .b{background:#042f2c;color:#9ff0e6}
+  /* chat */
+  .chead2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:10px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .dot.on{background:var(--good)} .dot.off{background:var(--warn)}
+  .chatwrap{display:grid;grid-template-columns:320px 1fr;gap:12px;height:68vh;min-height:420px}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto}
+  .citem{padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer}
+  .citem:hover{background:#17304a} .citem.active{background:#17344f}
+  .citem.att{box-shadow:inset 3px 0 0 var(--warn)}
+  .citem .n{font-weight:700;font-size:14px} .citem .m{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#0f2a3a;color:var(--teal);margin-right:4px;margin-top:4px}
+  .badge.hum{background:#3a2b12;color:var(--warn)} .badge.att{background:#4a1d1d;color:#ffb4b4}
+  .chatcol{background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+  .chead{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chead .back{display:none}
+  .att-bar{background:#3a2b12;color:var(--warn);font-size:13px;padding:6px 12px;border-bottom:1px solid var(--line)}
+  .msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#0b1827}
+  .b{max-width:78%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.35;white-space:pre-wrap;word-wrap:break-word}
+  .b.user{align-self:flex-start;background:#17304a;border:1px solid var(--line)}
+  .b.bot{align-self:flex-end;background:#0f3b38;border:1px solid #14504a}
+  .b.human{align-self:flex-end;background:var(--teal);color:#042f2c}
+  .b .meta{display:block;font-size:10px;opacity:.65;margin-top:3px}
+  .compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+  .compose textarea{height:44px;resize:none;flex:1}
+  .emptychat{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mut);padding:20px;text-align:center}
+  @media(max-width:760px){
+    .chatwrap{grid-template-columns:1fr;height:auto}
+    .list{height:58vh}
+    .chatcol{height:68vh}
+    .chatwrap.showchat .list{display:none}
+    .chatwrap:not(.showchat) .chatcol{display:none}
+    .chead .back{display:inline-block}
+  }
 </style></head><body>
 
+<!-- LOGIN -->
 <div id="login" class="center">
   <div class="card" style="width:360px">
     <div class="brand" style="font-size:22px;margin-bottom:2px">Innovate<span>Solutions</span></div>
-    <h1>Panel de Ingresos</h1>
-    <p class="muted">Ingresos en efectivo de todas tus apps.</p>
+    <h1>Panel</h1>
+    <p class="muted">Ingresos y conversaciones de tus apps, en un solo lugar.</p>
     <div id="loginForm">
       <label>Usuario</label>
       <select id="lu"></select>
       <label>Contraseña</label>
-      <input id="lp" type="password" placeholder="Tu contraseña" autocomplete="current-password">
+      <input id="lp" type="password" placeholder="Tu contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
       <div style="height:12px"></div>
       <button style="width:100%" onclick="doLogin()">Entrar</button>
       <div class="err" id="le"></div>
@@ -61,44 +103,60 @@
   </div>
 </div>
 
+<!-- APP -->
 <div id="app" class="wrap hide">
   <div class="top">
-    <div class="brand" style="font-size:18px">Innovate<span>Solutions</span> · Ingresos</div>
-    <div><span class="pill" id="hola"></span> <button class="ghost" onclick="logout()">Salir</button></div>
+    <div class="brand" style="font-size:18px">Innovate<span>Solutions</span></div>
+    <div><span class="pill" id="hola"></span> <button class="ghost sm" onclick="logout()">Salir</button></div>
   </div>
 
-  <div class="stats">
-    <div class="stat"><div class="n mono" id="sTotal">$0</div><div class="l">Total acumulado</div></div>
-    <div class="stat"><div class="n mono" id="sMes">$0</div><div class="l" id="sMesL">Este mes</div></div>
-    <div class="stat"><div class="n mono" id="sHoy">$0</div><div class="l">Hoy</div></div>
+  <div class="tabs">
+    <button id="tab-ing" class="on" onclick="setTab('ing')">💵 Ingresos</button>
+    <button id="tab-cy" onclick="setTab('cy')">💬 Chats Innovate <span class="b hide" id="cnt-cy"></span></button>
+    <button id="tab-ds" onclick="setTab('ds')">🦷 Chats DentaSigue <span class="b hide" id="cnt-ds"></span></button>
   </div>
 
-  <h2>Por aplicación</h2>
-  <div class="apps" id="apps"></div>
-
-  <h2>Registrar ingreso</h2>
-  <div class="card">
-    <div class="row">
-      <div><label>App</label><select id="fApp"></select></div>
-      <div><label>Monto</label><input id="fMonto" type="number" step="0.01" min="0" placeholder="0.00"></div>
-      <div><label>Fecha</label><input id="fFecha" type="date"></div>
+  <!-- TAB INGRESOS -->
+  <div id="view-ing">
+    <div class="stats">
+      <div class="stat"><div class="n mono" id="sTotal">$0</div><div class="l">Total acumulado</div></div>
+      <div class="stat"><div class="n mono" id="sMes">$0</div><div class="l" id="sMesL">Este mes</div></div>
+      <div class="stat"><div class="n mono" id="sHoy">$0</div><div class="l">Hoy</div></div>
     </div>
-    <div class="row">
-      <div><label>Método</label><select id="fMetodo"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="whop">Whop</option><option value="otro">Otro</option></select></div>
-      <div style="flex:2"><label>Concepto (opcional)</label><input id="fConcepto" placeholder="Ej: mensualidad cliente X"></div>
+    <h2>Por aplicación</h2>
+    <div class="apps" id="apps"></div>
+    <h2>Registrar ingreso</h2>
+    <div class="card">
+      <div class="row">
+        <div><label>App</label><select id="fApp"></select></div>
+        <div><label>Monto</label><input id="fMonto" type="number" step="0.01" min="0" placeholder="0.00"></div>
+        <div><label>Fecha</label><input id="fFecha" type="date"></div>
+      </div>
+      <div class="row">
+        <div><label>Método</label><select id="fMetodo"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="whop">Whop</option><option value="otro">Otro</option></select></div>
+        <div style="flex:2"><label>Concepto (opcional)</label><input id="fConcepto" placeholder="Ej: mensualidad cliente X"></div>
+      </div>
+      <div style="height:12px"></div>
+      <button onclick="addIngreso()">Guardar ingreso</button>
+      <span class="muted" id="addMsg" style="margin-left:10px"></span>
     </div>
-    <div style="height:12px"></div>
-    <button onclick="addIngreso()">Guardar ingreso</button>
-    <span class="muted" id="addMsg" style="margin-left:10px"></span>
+    <h2>Últimos ingresos</h2>
+    <div class="card" style="padding:6px 14px">
+      <table><thead><tr><th>Fecha</th><th>App</th><th>Concepto</th><th>Método</th><th style="text-align:right">Monto</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody></table>
+      <div class="muted" id="emptyMsg" style="padding:14px 0"></div>
+    </div>
+    <div style="height:30px"></div>
   </div>
 
-  <h2>Últimos ingresos</h2>
-  <div class="card" style="padding:6px 14px">
-    <table><thead><tr><th>Fecha</th><th>App</th><th>Concepto</th><th>Método</th><th style="text-align:right">Monto</th><th></th></tr></thead>
-    <tbody id="tbody"></tbody></table>
-    <div class="muted" id="emptyMsg" style="padding:14px 0"></div>
+  <!-- TAB CHATS (genérico; se reutiliza para cy y ds) -->
+  <div id="view-chat" class="hide">
+    <div class="chead2" id="chatStats"></div>
+    <div class="chatwrap" id="chatwrap">
+      <div class="list" id="clist"></div>
+      <div class="chatcol" id="ccol"><div class="emptychat">Elige una conversación</div></div>
+    </div>
   </div>
-  <div style="height:40px"></div>
 </div>
 
 <script>
@@ -106,6 +164,8 @@ const API = "https://yfgbckwdneohetdeixrm.supabase.co/functions/v1/superpanel";
 let TOKEN = localStorage.getItem("fin_token") || null;
 let NOMBRE = localStorage.getItem("fin_nombre") || "";
 const money = (n)=> "$"+(Number(n)||0).toLocaleString("es-EC",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = (s)=> (s==null?"":String(s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmt = (t)=>{ try{return new Date(t).toLocaleString("es-EC",{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return "";} };
 
 async function api(action, extra){
   const r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json","x-token":TOKEN||""}, body:JSON.stringify(Object.assign({action, token:TOKEN}, extra||{}))});
@@ -140,15 +200,30 @@ async function doSetup(){
   document.getElementById("se").style.color="#34d399"; document.getElementById("se").textContent="¡Listo! Ya puedes entrar.";
   await loadUsers(); setTimeout(()=>{document.getElementById("se").style.color="";showLogin();},1200);
 }
-async function logout(){ await api("logout"); TOKEN=null; localStorage.removeItem("fin_token"); hide("app"); show("login"); }
+async function logout(){ stopPoll(); await api("logout"); TOKEN=null; localStorage.removeItem("fin_token"); hide("app"); show("login"); }
 
 async function enter(){
   hide("login"); show("app");
   document.getElementById("hola").textContent = "Hola, "+(NOMBRE||"");
   document.getElementById("fFecha").value = new Date().toISOString().slice(0,10);
-  await refresh();
+  setTab('ing');
+  refreshBadges();
 }
-async function refresh(){
+
+/* ===================== PESTAÑAS ===================== */
+let TAB='ing', pollTimer=null;
+function stopPoll(){ if(pollTimer){clearInterval(pollTimer);pollTimer=null;} }
+function setTab(t){
+  TAB=t; stopPoll();
+  ['ing','cy','ds'].forEach(k=>document.getElementById('tab-'+k).classList.toggle('on',k===t));
+  document.getElementById('view-ing').classList.toggle('hide', t!=='ing');
+  document.getElementById('view-chat').classList.toggle('hide', t==='ing');
+  if(t==='ing'){ refreshIngresos(); }
+  else { openSource(t); pollTimer=setInterval(()=>pollChat(),9000); }
+}
+
+/* ===================== INGRESOS ===================== */
+async function refreshIngresos(){
   const {j,ok,status} = await api("resumen");
   if(status===401){ logout(); return; }
   if(!ok) return;
@@ -160,14 +235,14 @@ async function refresh(){
   const sel=document.getElementById("fApp"); sel.innerHTML="";
   (j.apps||[]).forEach(a=>{
     const d=document.createElement("div");d.className="app";
-    d.innerHTML='<div class="n mono">'+money(a.total)+'</div><div class="l">'+a.nombre+'</div>';
+    d.innerHTML='<div class="n mono">'+money(a.total)+'</div><div class="l">'+esc(a.nombre)+'</div>';
     apps.appendChild(d);
     if(a.activo){const o=document.createElement("option");o.value=a.id;o.textContent=a.nombre;sel.appendChild(o);}
   });
   const tb=document.getElementById("tbody"); tb.innerHTML="";
   (j.recientes||[]).forEach(r=>{
     const tr=document.createElement("tr");
-    tr.innerHTML='<td>'+r.fecha+'</td><td>'+r.app_nombre+'</td><td>'+(r.concepto||"")+'</td><td>'+(r.metodo||"")+'</td><td class="mono" style="text-align:right">'+money(r.monto)+'</td>'+
+    tr.innerHTML='<td>'+r.fecha+'</td><td>'+esc(r.app_nombre)+'</td><td>'+esc(r.concepto||"")+'</td><td>'+esc(r.metodo||"")+'</td><td class="mono" style="text-align:right">'+money(r.monto)+'</td>'+
       '<td><button class="dang" onclick="delIngreso('+r.id+')">Borrar</button></td>';
     tb.appendChild(tr);
   });
@@ -179,13 +254,136 @@ async function addIngreso(){
   if(!ok){ msg.style.color="#fca5a5"; msg.textContent=j.error||"Error"; return; }
   msg.style.color="#34d399"; msg.textContent="Guardado ✓";
   document.getElementById("fMonto").value=""; document.getElementById("fConcepto").value="";
-  await refresh(); setTimeout(()=>msg.textContent="",1500);
+  await refreshIngresos(); setTimeout(()=>msg.textContent="",1500);
 }
-async function delIngreso(id){ if(!confirm("¿Borrar este ingreso?"))return; await api("eliminar",{id}); await refresh(); }
+async function delIngreso(id){ if(!confirm("¿Borrar este ingreso?"))return; await api("eliminar",{id}); await refreshIngresos(); }
+
+/* ===================== CHATS (genérico) ===================== */
+const SOURCES = {
+  cy: {
+    actContacts:'cy_contacts', actMessages:'cy_messages', actStats:'cy_stats',
+    actSend:'cy_send', actPause:'cy_pause', actSeen:'cy_seen', actMeta:'cy_stage',
+    idField:'prospect_id', metaField:'stage', metaLabel:'Etapa',
+    options:['nuevo','video','calificado','reunion','perdido'],
+    name:(c)=>c.name||c.phone_norm||c.phone||'—',
+    sub:(c)=>[c.phone_norm||c.phone, c.source].filter(Boolean).join(' · '),
+    phone:(c)=>c.phone_norm||c.phone||'',
+    metaVal:(c)=>c.stage,
+    side:(m)=> m.direction==='in' ? 'user' : (m.by_bot ? 'bot' : 'human')
+  },
+  ds: {
+    actContacts:'ds_contacts', actMessages:'ds_messages', actStats:'ds_stats',
+    actSend:'ds_send', actPause:'ds_pause', actSeen:'ds_seen', actMeta:'ds_setstatus',
+    idField:'contact_id', metaField:'status', metaLabel:'Estado',
+    options:['nuevo','interesado','demo','registrado','no_interesado'],
+    name:(c)=>c.name||c.wa_id||'—',
+    sub:(c)=>([c.clinic_name,c.city].filter(Boolean).join(' · ')||c.wa_id||''),
+    phone:(c)=>c.wa_id||'',
+    metaVal:(c)=>c.status,
+    side:(m)=> m.sender || (m.direction==='inbound'?'user':'human')
+  }
+};
+let SRCKEY='cy', contacts=[], current=null;
+function src(){ return SOURCES[SRCKEY]; }
+function paused(c){ return c.bot_mode==='pausado'; }
+
+async function openSource(key){
+  SRCKEY=key; current=null; contacts=[];
+  document.getElementById('chatwrap').classList.remove('showchat');
+  document.getElementById('ccol').innerHTML='<div class="emptychat">Elige una conversación</div>';
+  await loadChatStats(); await loadContacts();
+}
+async function pollChat(){
+  if(TAB!=='cy'&&TAB!=='ds') return;
+  await loadChatStats(); await loadContacts();
+  if(current) await openChat(current,true);
+  refreshBadges();
+}
+async function loadChatStats(){
+  const {j} = await api(src().actStats);
+  const el=document.getElementById('chatStats'); if(!el) return;
+  let parts=[];
+  if('bot_live' in j) parts.push("<span><span class='dot "+(j.bot_live?'on':'off')+"'></span>"+(j.bot_live?'Bot activo':'Bot apagado')+"</span>");
+  parts.push("<span><span class='dot "+(j.bridge_online?'on':'off')+"'></span>"+(j.bridge_online?'Puente conectado':'Puente offline')+"</span>");
+  parts.push("Total: "+(j.total||0));
+  if(j.attention) parts.push("⚠️ "+j.attention+" por atender");
+  for(const k in (j.by||{})) parts.push(k+": "+j.by[k]);
+  el.innerHTML=parts.join("&nbsp;&nbsp;·&nbsp;&nbsp;");
+}
+async function loadContacts(){
+  const {j} = await api(src().actContacts);
+  contacts = j.contacts||[];
+  drawList();
+}
+function drawList(){
+  const el=document.getElementById('clist'); if(!el) return;
+  const S=src();
+  if(!contacts.length){ el.innerHTML="<div style='padding:16px;color:#90a4b8'>Aún no hay conversaciones.</div>"; return; }
+  el.innerHTML=contacts.map(c=>{
+    const act=c.needs_attention?' att':'';
+    const on=current===c.id?' active':'';
+    const human=paused(c)?"<span class='badge hum'>humano</span>":"<span class='badge'>bot</span>";
+    const att=c.needs_attention?"<span class='badge att'>atender</span>":"";
+    return "<div class='citem"+on+act+"' onclick=\"openChat('"+c.id+"')\">"+
+      "<div class='n'>"+esc(S.name(c))+"</div>"+
+      "<div class='m'>"+esc(S.sub(c))+"</div>"+
+      "<div><span class='badge'>"+esc(S.metaVal(c)||'—')+"</span>"+human+att+"</div></div>";
+  }).join("");
+}
+async function openChat(id,keep){
+  current=id; if(!keep) drawList();
+  const S=src();
+  const c=contacts.find(x=>x.id===id)||{};
+  document.getElementById('chatwrap').classList.add('showchat');
+  const {j}=await api(S.actMessages,{[S.idField]:id});
+  const msgs=(j.messages||[]).map(m=>{
+    const side=S.side(m);
+    const who=side==='user'?'Prospecto':side==='human'?'Tú':'Bot';
+    return "<div class='b "+side+"'>"+esc(m.body)+"<span class='meta'>"+who+" · "+fmt(m.created_at)+"</span></div>";
+  }).join("");
+  const opts=S.options.map(s=>"<option "+(S.metaVal(c)===s?'selected':'')+">"+s+"</option>").join("");
+  const ccol=document.getElementById('ccol');
+  ccol.innerHTML=
+    "<div class='chead'>"+
+      "<button class='ghost sm back' onclick=\"backToList()\">←</button>"+
+      "<b>"+esc(S.name(c))+"</b> <span class='muted'>"+esc(S.phone(c))+"</span>"+
+      "<span style='flex:1'></span>"+
+      "<select style='width:auto' onchange=\"setMeta('"+id+"',this.value)\" title='"+S.metaLabel+"'>"+opts+"</select>"+
+      "<button class='ghost sm' onclick=\"togglePause('"+id+"',"+(paused(c)?'false':'true')+")\">"+(paused(c)?'Reactivar bot':'Responder yo')+"</button>"+
+    "</div>"+
+    (c.needs_attention?"<div class='att-bar'>⚠️ "+esc(c.attention_reason||'Necesita tu atención')+"</div>":"")+
+    "<div class='msgs' id='msgs'>"+(msgs||"<div class='emptychat'>Sin mensajes todavía.</div>")+"</div>"+
+    "<div class='compose'><textarea id='reply' placeholder='Escribe para responder tú (pausa el bot en este chat)...' onkeydown=\"if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg('"+id+"')}\"></textarea><button onclick=\"sendMsg('"+id+"')\">Enviar</button></div>";
+  const mb=document.getElementById('msgs'); if(mb) mb.scrollTop=mb.scrollHeight;
+}
+function backToList(){ current=null; document.getElementById('chatwrap').classList.remove('showchat'); drawList(); }
+async function togglePause(id,p){ await api(src().actPause,{[src().idField]:id, paused:p}); await loadContacts(); await openChat(id,true); }
+async function setMeta(id,val){ const S=src(); const extra={[S.idField]:id}; extra[S.metaField]=val; await api(S.actMeta,extra); await loadContacts(); }
+async function sendMsg(id){
+  const t=document.getElementById('reply'); const b=(t.value||"").trim(); if(!b) return;
+  t.value=""; t.disabled=true;
+  const {ok,j}=await api(src().actSend,{[src().idField]:id, body:b});
+  t.disabled=false; t.focus();
+  if(!ok){ alert(j.error||"No se pudo enviar"); t.value=b; return; }
+  await loadContacts(); await openChat(id,true);
+}
+
+/* contadores de "por atender" en las pestañas */
+async function refreshBadges(){
+  try{
+    const [a,b]=await Promise.all([api('cy_stats'),api('ds_stats')]);
+    setBadge('cy',a.j&&a.j.attention); setBadge('ds',b.j&&b.j.attention);
+  }catch(e){}
+}
+function setBadge(k,n){
+  const el=document.getElementById('cnt-'+k); if(!el) return;
+  if(n){ el.textContent=n; el.classList.remove('hide'); } else el.classList.add('hide');
+}
 
 (async function init(){
   await loadUsers();
-  if(TOKEN){ const {ok,status}=await api("resumen"); if(ok){ enter(); return; } if(status===401){ TOKEN=null; localStorage.removeItem("fin_token"); } }
+  if(TOKEN){ const {ok,status}=await api("usuarios_publicos"); /* warm */
+    const r=await api("resumen"); if(r.ok){ enter(); return; } if(r.status===401){ TOKEN=null; localStorage.removeItem("fin_token"); } }
 })();
 </script>
 </body></html>
