@@ -119,30 +119,31 @@
   <!-- TAB INGRESOS -->
   <div id="view-ing">
     <div class="stats">
-      <div class="stat"><div class="n mono" id="sTotal">$0</div><div class="l">Total acumulado</div></div>
-      <div class="stat"><div class="n mono" id="sMes">$0</div><div class="l" id="sMesL">Este mes</div></div>
-      <div class="stat"><div class="n mono" id="sHoy">$0</div><div class="l">Hoy</div></div>
+      <div class="stat"><div class="n mono" id="sIng" style="color:var(--good)">$0</div><div class="l" id="sIngL">Ingresos (mes)</div></div>
+      <div class="stat"><div class="n mono" id="sGas" style="color:var(--bad)">$0</div><div class="l" id="sGasL">Gastos (mes)</div></div>
+      <div class="stat"><div class="n mono" id="sNeto">$0</div><div class="l" id="sNetoL">Neto (mes)</div></div>
     </div>
     <h2>Por aplicación</h2>
     <div class="apps" id="apps"></div>
-    <h2>Registrar ingreso</h2>
+    <h2>Registrar movimiento</h2>
     <div class="card">
       <div class="row">
-        <div><label>App</label><select id="fApp"></select></div>
+        <div><label>Tipo</label><select id="fTipo" onchange="onTipoChange()"><option value="ingreso">💵 Ingreso</option><option value="gasto">🧾 Gasto</option></select></div>
+        <div><label id="fAppL">Negocio</label><select id="fApp"></select></div>
         <div><label>Monto</label><input id="fMonto" type="number" step="0.01" min="0" placeholder="0.00"></div>
         <div><label>Fecha</label><input id="fFecha" type="date"></div>
       </div>
       <div class="row">
         <div><label>Método</label><select id="fMetodo"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="whop">Whop</option><option value="otro">Otro</option></select></div>
-        <div style="flex:2"><label>Concepto (opcional)</label><input id="fConcepto" placeholder="Ej: mensualidad cliente X"></div>
+        <div style="flex:2"><label>Concepto (opcional)</label><input id="fConcepto" placeholder="Ej: mensualidad cliente X / publicidad Meta"></div>
       </div>
       <div style="height:12px"></div>
-      <button onclick="addIngreso()">Guardar ingreso</button>
+      <button id="fBtn" onclick="addIngreso()">Guardar</button>
       <span class="muted" id="addMsg" style="margin-left:10px"></span>
     </div>
-    <h2>Últimos ingresos</h2>
+    <h2>Últimos movimientos</h2>
     <div class="card" style="padding:6px 14px">
-      <table><thead><tr><th>Fecha</th><th>App</th><th>Concepto</th><th>Método</th><th style="text-align:right">Monto</th><th></th></tr></thead>
+      <table><thead><tr><th>Fecha</th><th>Negocio / Gasto</th><th>Concepto</th><th>Método</th><th style="text-align:right">Monto</th><th></th></tr></thead>
       <tbody id="tbody"></tbody></table>
       <div class="muted" id="emptyMsg" style="padding:14px 0"></div>
     </div>
@@ -223,40 +224,61 @@ function setTab(t){
 }
 
 /* ===================== INGRESOS ===================== */
+let APPS=[];
 async function refreshIngresos(){
   const {j,ok,status} = await api("resumen");
   if(status===401){ logout(); return; }
   if(!ok) return;
-  document.getElementById("sTotal").textContent = money(j.total);
-  document.getElementById("sMes").textContent = money(j.totalMes);
-  document.getElementById("sHoy").textContent = money(j.totalHoy);
-  document.getElementById("sMesL").textContent = "Mes "+j.mes;
+  document.getElementById("sIng").textContent = money(j.ingMes);
+  document.getElementById("sGas").textContent = money(j.gasMes);
+  document.getElementById("sNeto").textContent = money(j.netoMes);
+  document.getElementById("sNeto").style.color = (Number(j.netoMes)||0)>=0 ? "var(--good)" : "var(--bad)";
+  document.getElementById("sIngL").textContent = "Ingresos · mes "+j.mes;
+  document.getElementById("sGasL").textContent = "Gastos · mes "+j.mes;
+  document.getElementById("sNetoL").textContent = "Neto · acum. "+money(j.neto);
   const apps=document.getElementById("apps"); apps.innerHTML="";
-  const sel=document.getElementById("fApp"); sel.innerHTML="";
-  (j.apps||[]).forEach(a=>{
+  APPS = j.apps||[];
+  APPS.forEach(a=>{
     const d=document.createElement("div");d.className="app";
     d.innerHTML='<div class="n mono">'+money(a.total)+'</div><div class="l">'+esc(a.nombre)+'</div>';
     apps.appendChild(d);
-    if(a.activo){const o=document.createElement("option");o.value=a.id;o.textContent=a.nombre;sel.appendChild(o);}
   });
+  fillAppSelect();
   const tb=document.getElementById("tbody"); tb.innerHTML="";
   (j.recientes||[]).forEach(r=>{
+    const gasto = r.tipo==='gasto';
+    const signo = gasto ? '− ' : '';
+    const col = gasto ? 'var(--bad)' : 'var(--good)';
+    const etq = gasto ? "<span class='badge att'>gasto</span> " : "";
     const tr=document.createElement("tr");
-    tr.innerHTML='<td>'+r.fecha+'</td><td>'+esc(r.app_nombre)+'</td><td>'+esc(r.concepto||"")+'</td><td>'+esc(r.metodo||"")+'</td><td class="mono" style="text-align:right">'+money(r.monto)+'</td>'+
+    tr.innerHTML='<td>'+r.fecha+'</td><td>'+etq+esc(r.app_nombre)+'</td><td>'+esc(r.concepto||"")+'</td><td>'+esc(r.metodo||"")+'</td><td class="mono" style="text-align:right;color:'+col+'">'+signo+money(r.monto)+'</td>'+
       '<td><button class="dang" onclick="delIngreso('+r.id+')">Borrar</button></td>';
     tb.appendChild(tr);
   });
-  document.getElementById("emptyMsg").textContent = (j.recientes||[]).length? "" : "Aún no hay ingresos registrados.";
+  document.getElementById("emptyMsg").textContent = (j.recientes||[]).length? "" : "Aún no hay movimientos registrados.";
+}
+function fillAppSelect(){
+  const tipo=document.getElementById("fTipo").value;
+  const sel=document.getElementById("fApp"); const prev=sel.value; sel.innerHTML="";
+  if(tipo==='gasto'){ const o=document.createElement("option");o.value="";o.textContent="(general / sin negocio)";sel.appendChild(o); }
+  APPS.forEach(a=>{ if(a.activo){const o=document.createElement("option");o.value=a.id;o.textContent=a.nombre;sel.appendChild(o);} });
+  if(prev) sel.value=prev;
+}
+function onTipoChange(){
+  const tipo=document.getElementById("fTipo").value;
+  document.getElementById("fAppL").textContent = tipo==='gasto' ? "Negocio (opcional)" : "Negocio";
+  document.getElementById("fBtn").textContent = tipo==='gasto' ? "Guardar gasto" : "Guardar ingreso";
+  fillAppSelect();
 }
 async function addIngreso(){
   const msg=document.getElementById("addMsg");
-  const {j,ok}=await api("agregar",{app_id:document.getElementById("fApp").value, monto:document.getElementById("fMonto").value, fecha:document.getElementById("fFecha").value, metodo:document.getElementById("fMetodo").value, concepto:document.getElementById("fConcepto").value});
+  const {j,ok}=await api("agregar",{tipo:document.getElementById("fTipo").value, app_id:document.getElementById("fApp").value, monto:document.getElementById("fMonto").value, fecha:document.getElementById("fFecha").value, metodo:document.getElementById("fMetodo").value, concepto:document.getElementById("fConcepto").value});
   if(!ok){ msg.style.color="#fca5a5"; msg.textContent=j.error||"Error"; return; }
   msg.style.color="#34d399"; msg.textContent="Guardado ✓";
   document.getElementById("fMonto").value=""; document.getElementById("fConcepto").value="";
   await refreshIngresos(); setTimeout(()=>msg.textContent="",1500);
 }
-async function delIngreso(id){ if(!confirm("¿Borrar este ingreso?"))return; await api("eliminar",{id}); await refreshIngresos(); }
+async function delIngreso(id){ if(!confirm("¿Borrar este movimiento?"))return; await api("eliminar",{id}); await refreshIngresos(); }
 
 /* ===================== CHATS (genérico) ===================== */
 const SOURCES = {
