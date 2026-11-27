@@ -250,8 +250,9 @@ async function refreshIngresos(){
     const signo = gasto ? '− ' : '';
     const col = gasto ? 'var(--bad)' : 'var(--good)';
     const etq = gasto ? "<span class='badge att'>gasto</span> " : "";
+    const auto = (r.origen && r.origen!=='manual') ? " <span class='badge' title='Registrado automáticamente ("+esc(r.origen)+")'>🤖</span>" : "";
     const tr=document.createElement("tr");
-    tr.innerHTML='<td>'+r.fecha+'</td><td>'+etq+esc(r.app_nombre)+'</td><td>'+esc(r.concepto||"")+'</td><td>'+esc(r.metodo||"")+'</td><td class="mono" style="text-align:right;color:'+col+'">'+signo+money(r.monto)+'</td>'+
+    tr.innerHTML='<td>'+r.fecha+'</td><td>'+etq+esc(r.app_nombre)+auto+'</td><td>'+esc(r.concepto||"")+'</td><td>'+esc(r.metodo||"")+'</td><td class="mono" style="text-align:right;color:'+col+'">'+signo+money(r.monto)+'</td>'+
       '<td><button class="dang" onclick="delIngreso('+r.id+')">Borrar</button></td>';
     tb.appendChild(tr);
   });
