@@ -70,6 +70,21 @@
     .chatwrap:not(.showchat) .chatcol{display:none}
     .chead .back{display:inline-block}
   }
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:440px;max-width:100%;max-height:90vh;overflow:auto}
+  .modal h3{margin:0 0 12px}
+  .btnrow{display:flex;gap:8px;margin-top:14px}.btnrow>*{flex:1}
+  /* herramientas de chat */
+  .tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .tools button{background:#0f2033;color:var(--teal);border:1px solid var(--line);font-weight:700;padding:8px 12px}
+  .tools button.on{background:var(--teal);color:#042f2c}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .tpl{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--line);padding:9px 0}
+  .tpl .t{flex:1}.tpl .t .n{font-weight:700;font-size:14px}.tpl .t .c{color:var(--mut);font-size:12px;white-space:pre-wrap;max-height:40px;overflow:hidden}
+  .tpl .acts{display:flex;gap:5px;flex-wrap:wrap}
+  .kbbtn{display:inline-block;background:#0f2033;border:1px solid var(--line);color:var(--teal);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}
+  textarea.kb{height:260px;font-size:13px;line-height:1.4}
 </style></head><body>
 
 <!-- LOGIN -->
@@ -152,11 +167,75 @@
 
   <!-- TAB CHATS (genérico; se reutiliza para cy y ds) -->
   <div id="view-chat" class="hide">
+    <div class="tools">
+      <button id="btnTpl" onclick="togglePanel('tpl')">🧩 Plantillas</button>
+      <button id="btnKb" onclick="togglePanel('kb')">📚 Base de conocimiento</button>
+    </div>
+
+    <!-- Panel plantillas -->
+    <div id="panelTpl" class="panel hide">
+      <h2 style="margin-top:0">Plantillas de respuesta</h2>
+      <p class="muted">Textos que reutilizas. Ábrelos dentro de un chat y pulsa “Usar” para pegarlos en tu respuesta (puedes editarlos antes de enviar).</p>
+      <div id="tplList"></div>
+      <div style="height:12px"></div>
+      <div class="row">
+        <div style="flex:1"><label>Título</label><input id="tplTit" placeholder="Ej: Saludo inicial"></div>
+      </div>
+      <div><label>Texto</label><textarea id="tplBody" style="height:70px" placeholder="Escribe la plantilla..."></textarea></div>
+      <input type="hidden" id="tplId">
+      <div style="height:10px"></div>
+      <button onclick="saveTpl()">Guardar plantilla</button>
+      <button class="ghost sm" onclick="resetTpl()">Limpiar</button>
+      <span class="muted" id="tplMsg" style="margin-left:8px"></span>
+    </div>
+
+    <!-- Panel base de conocimiento -->
+    <div id="panelKb" class="panel hide">
+      <h2 style="margin-top:0" id="kbTitle">Base de conocimiento del bot</h2>
+      <p class="muted">Lo que el bot sabe para responder. Si dice “esto no está en mi base”, añádelo aquí y el bot ya lo usará. <b>Añadir dato</b> lo agrega al final; o edita todo el texto y guarda.</p>
+      <div class="row">
+        <div style="flex:1"><label>Añadir un dato rápido</label><input id="kbAdd" placeholder="Ej: El horario de atención es de 9 a 18h"></div>
+        <div style="flex:0 0 auto;display:flex;align-items:flex-end"><button class="sm" onclick="appendKb()">➕ Añadir</button></div>
+      </div>
+      <div style="height:10px"></div>
+      <label>Texto completo</label>
+      <textarea id="kbText" class="kb"></textarea>
+      <div style="height:10px"></div>
+      <button onclick="saveKb()">Guardar base</button>
+      <button class="ghost sm" onclick="loadKb()">Recargar</button>
+      <span class="muted" id="kbMsg" style="margin-left:8px"></span>
+    </div>
+
     <div class="chead2" id="chatStats"></div>
     <div class="chatwrap" id="chatwrap">
       <div class="list" id="clist"></div>
       <div class="chatcol" id="ccol"><div class="emptychat">Elige una conversación</div></div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL editar movimiento -->
+<div id="editModal" class="modal hide">
+  <div class="box">
+    <h3>Editar movimiento</h3>
+    <input type="hidden" id="eId">
+    <div class="row">
+      <div><label>Tipo</label><select id="eTipo" onchange="eTipoChange()"><option value="ingreso">💵 Ingreso</option><option value="gasto">🧾 Gasto</option></select></div>
+      <div><label id="eAppL">Negocio</label><select id="eApp"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Monto</label><input id="eMonto" type="number" step="0.01" min="0"></div>
+      <div><label>Fecha</label><input id="eFecha" type="date"></div>
+    </div>
+    <div class="row">
+      <div><label>Método</label><select id="eMetodo"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option><option value="whop">Whop</option><option value="otro">Otro</option></select></div>
+    </div>
+    <div><label>Concepto</label><input id="eConcepto"></div>
+    <div class="btnrow">
+      <button onclick="saveEdit()">Guardar cambios</button>
+      <button class="ghost" onclick="closeEdit()">Cancelar</button>
+    </div>
+    <div class="err" id="eErr"></div>
   </div>
 </div>
 
@@ -224,7 +303,7 @@ function setTab(t){
 }
 
 /* ===================== INGRESOS ===================== */
-let APPS=[];
+let APPS=[], RECIENTES=[];
 async function refreshIngresos(){
   const {j,ok,status} = await api("resumen");
   if(status===401){ logout(); return; }
@@ -245,7 +324,8 @@ async function refreshIngresos(){
   });
   fillAppSelect();
   const tb=document.getElementById("tbody"); tb.innerHTML="";
-  (j.recientes||[]).forEach(r=>{
+  RECIENTES = j.recientes||[];
+  RECIENTES.forEach(r=>{
     const gasto = r.tipo==='gasto';
     const signo = gasto ? '− ' : '';
     const col = gasto ? 'var(--bad)' : 'var(--good)';
@@ -253,7 +333,7 @@ async function refreshIngresos(){
     const auto = (r.origen && r.origen!=='manual') ? " <span class='badge' title='Registrado automáticamente ("+esc(r.origen)+")'>🤖</span>" : "";
     const tr=document.createElement("tr");
     tr.innerHTML='<td>'+r.fecha+'</td><td>'+etq+esc(r.app_nombre)+auto+'</td><td>'+esc(r.concepto||"")+'</td><td>'+esc(r.metodo||"")+'</td><td class="mono" style="text-align:right;color:'+col+'">'+signo+money(r.monto)+'</td>'+
-      '<td><button class="dang" onclick="delIngreso('+r.id+')">Borrar</button></td>';
+      '<td style="white-space:nowrap"><button class="ghost sm" onclick="openEdit('+r.id+')">✏️</button> <button class="dang" onclick="delIngreso('+r.id+')">Borrar</button></td>';
     tb.appendChild(tr);
   });
   document.getElementById("emptyMsg").textContent = (j.recientes||[]).length? "" : "Aún no hay movimientos registrados.";
@@ -280,6 +360,47 @@ async function addIngreso(){
   await refreshIngresos(); setTimeout(()=>msg.textContent="",1500);
 }
 async function delIngreso(id){ if(!confirm("¿Borrar este movimiento?"))return; await api("eliminar",{id}); await refreshIngresos(); }
+
+/* ---- editar movimiento ---- */
+function fillAppSel(sel, tipo, selectedId){
+  sel.innerHTML="";
+  if(tipo==='gasto'){ const o=document.createElement("option");o.value="";o.textContent="(general / sin negocio)";sel.appendChild(o); }
+  APPS.forEach(a=>{ if(a.activo){const o=document.createElement("option");o.value=a.id;o.textContent=a.nombre;sel.appendChild(o);} });
+  if(selectedId!=null) sel.value=String(selectedId);
+}
+function eTipoChange(){
+  const tipo=document.getElementById("eTipo").value;
+  document.getElementById("eAppL").textContent = tipo==='gasto' ? "Negocio (opcional)" : "Negocio";
+  fillAppSel(document.getElementById("eApp"), tipo, document.getElementById("eApp").value);
+}
+function openEdit(id){
+  const r=RECIENTES.find(x=>x.id===id); if(!r) return;
+  document.getElementById("eId").value=r.id;
+  document.getElementById("eTipo").value=r.tipo==='gasto'?'gasto':'ingreso';
+  document.getElementById("eAppL").textContent = r.tipo==='gasto' ? "Negocio (opcional)" : "Negocio";
+  fillAppSel(document.getElementById("eApp"), r.tipo, r.app_id);
+  document.getElementById("eMonto").value=r.monto;
+  document.getElementById("eFecha").value=r.fecha;
+  document.getElementById("eMetodo").value=r.metodo||'efectivo';
+  document.getElementById("eConcepto").value=r.concepto||'';
+  document.getElementById("eErr").textContent='';
+  show("editModal");
+}
+function closeEdit(){ hide("editModal"); }
+async function saveEdit(){
+  const err=document.getElementById("eErr"); err.textContent='';
+  const {j,ok}=await api("editar",{
+    id:Number(document.getElementById("eId").value),
+    tipo:document.getElementById("eTipo").value,
+    app_id:document.getElementById("eApp").value,
+    monto:document.getElementById("eMonto").value,
+    fecha:document.getElementById("eFecha").value,
+    metodo:document.getElementById("eMetodo").value,
+    concepto:document.getElementById("eConcepto").value
+  });
+  if(!ok){ err.textContent=j.error||"Error"; return; }
+  closeEdit(); await refreshIngresos();
+}
 
 /* ===================== CHATS (genérico) ===================== */
 const SOURCES = {
@@ -312,6 +433,7 @@ function paused(c){ return c.bot_mode==='pausado'; }
 
 async function openSource(key){
   SRCKEY=key; current=null; contacts=[];
+  closePanels(); resetTpl();
   document.getElementById('chatwrap').classList.remove('showchat');
   document.getElementById('ccol').innerHTML='<div class="emptychat">Elige una conversación</div>';
   await loadChatStats(); await loadContacts();
@@ -390,6 +512,64 @@ async function sendMsg(id){
   t.disabled=false; t.focus();
   if(!ok){ alert(j.error||"No se pudo enviar"); t.value=b; return; }
   await loadContacts(); await openChat(id,true);
+}
+
+/* ===================== PLANTILLAS + BASE DE CONOCIMIENTO ===================== */
+let TPLS=[], curPanel=null;
+function togglePanel(which){
+  curPanel = curPanel===which ? null : which;
+  document.getElementById('panelTpl').classList.toggle('hide', curPanel!=='tpl');
+  document.getElementById('panelKb').classList.toggle('hide', curPanel!=='kb');
+  document.getElementById('btnTpl').classList.toggle('on', curPanel==='tpl');
+  document.getElementById('btnKb').classList.toggle('on', curPanel==='kb');
+  if(curPanel==='tpl') loadTemplates();
+  if(curPanel==='kb') loadKb();
+}
+function closePanels(){ curPanel=null; document.getElementById('panelTpl').classList.add('hide'); document.getElementById('panelKb').classList.add('hide'); document.getElementById('btnTpl').classList.remove('on'); document.getElementById('btnKb').classList.remove('on'); }
+
+async function loadTemplates(){
+  const {j}=await api('tpl_list',{source:SRCKEY});
+  TPLS=(j&&j.templates)||[];
+  const el=document.getElementById('tplList');
+  if(!TPLS.length){ el.innerHTML="<div class='muted' style='padding:8px 0'>Aún no tienes plantillas. Crea una abajo.</div>"; return; }
+  el.innerHTML=TPLS.map(t=>"<div class='tpl'><div class='t'><div class='n'>"+esc(t.titulo)+(t.source==='all'?" <span class='badge'>ambos</span>":"")+"</div><div class='c'>"+esc(t.cuerpo)+"</div></div>"+
+    "<div class='acts'><button class='kbbtn' onclick=\"useTpl("+t.id+")\">Usar</button><button class='kbbtn' onclick=\"editTpl("+t.id+")\">Editar</button><button class='kbbtn' onclick=\"delTpl("+t.id+")\">🗑️</button></div></div>").join("");
+}
+function useTpl(id){
+  const t=TPLS.find(x=>x.id===id); if(!t) return;
+  const r=document.getElementById('reply');
+  if(!r){ alert('Abre una conversación y vuelve a pulsar “Usar” para pegar la plantilla.'); return; }
+  r.value = (r.value ? r.value+"\n" : "") + t.cuerpo; r.focus();
+}
+function editTpl(id){ const t=TPLS.find(x=>x.id===id); if(!t) return; document.getElementById('tplId').value=t.id; document.getElementById('tplTit').value=t.titulo; document.getElementById('tplBody').value=t.cuerpo; }
+function resetTpl(){ document.getElementById('tplId').value=''; document.getElementById('tplTit').value=''; document.getElementById('tplBody').value=''; document.getElementById('tplMsg').textContent=''; }
+async function saveTpl(){
+  const msg=document.getElementById('tplMsg');
+  const {j,ok}=await api('tpl_save',{id:document.getElementById('tplId').value||undefined, source:SRCKEY, titulo:document.getElementById('tplTit').value, cuerpo:document.getElementById('tplBody').value});
+  if(!ok){ msg.style.color='#fca5a5'; msg.textContent=j.error||'Error'; return; }
+  msg.style.color='#34d399'; msg.textContent='Guardada ✓'; resetTpl(); document.getElementById('tplMsg').textContent='Guardada ✓';
+  await loadTemplates(); setTimeout(()=>document.getElementById('tplMsg').textContent='',1500);
+}
+async function delTpl(id){ if(!confirm('¿Borrar esta plantilla?'))return; await api('tpl_del',{id}); await loadTemplates(); }
+
+function kbActions(){ return SRCKEY==='cy' ? {get:'cy_kb_get',set:'cy_kb_set',name:'Innovate / ConfirmaYa'} : {get:'ds_kb_get',set:'ds_kb_set',name:'DentaSigue'}; }
+async function loadKb(){
+  const a=kbActions();
+  document.getElementById('kbTitle').textContent='Base de conocimiento · '+a.name;
+  document.getElementById('kbMsg').textContent='Cargando...';
+  const {j,ok}=await api(a.get);
+  document.getElementById('kbText').value = (ok&&j.kb) ? j.kb : '';
+  document.getElementById('kbMsg').textContent = ok ? '' : (j.error||'No se pudo cargar');
+}
+function appendKb(){
+  const add=document.getElementById('kbAdd'); const v=(add.value||'').trim(); if(!v)return;
+  const ta=document.getElementById('kbText'); ta.value=(ta.value.trim()? ta.value.trim()+"\n": "")+"- "+v+"\n"; add.value=''; ta.scrollTop=ta.scrollHeight;
+}
+async function saveKb(){
+  const a=kbActions(); const msg=document.getElementById('kbMsg');
+  const {j,ok}=await api(a.set,{kb:document.getElementById('kbText').value});
+  if(!ok){ msg.style.color='#fca5a5'; msg.textContent=j.error||'Error'; return; }
+  msg.style.color='#34d399'; msg.textContent='Guardada ✓ (el bot ya la usa)'; setTimeout(()=>msg.textContent='',2500);
 }
 
 /* contadores de "por atender" en las pestañas */
