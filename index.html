@@ -269,7 +269,7 @@ const SOURCES = {
     sub:(c)=>[c.phone_norm||c.phone, c.source].filter(Boolean).join(' · '),
     phone:(c)=>c.phone_norm||c.phone||'',
     metaVal:(c)=>c.stage,
-    side:(m)=> m.direction==='in' ? 'user' : (m.by_bot ? 'bot' : 'human')
+    side:(m)=> m.sender || (m.direction==='in' ? 'user' : (m.by_bot ? 'bot' : 'human'))
   },
   ds: {
     actContacts:'ds_contacts', actMessages:'ds_messages', actStats:'ds_stats',
@@ -348,8 +348,9 @@ async function openChat(id,keep){
       "<button class='ghost sm back' onclick=\"backToList()\">←</button>"+
       "<b>"+esc(S.name(c))+"</b> <span class='muted'>"+esc(S.phone(c))+"</span>"+
       "<span style='flex:1'></span>"+
+      "<span class='badge "+(paused(c)?'hum':'')+"'>"+(paused(c)?'🔕 Bot apagado aquí':'🔔 Bot responde')+"</span>"+
       "<select style='width:auto' onchange=\"setMeta('"+id+"',this.value)\" title='"+S.metaLabel+"'>"+opts+"</select>"+
-      "<button class='ghost sm' onclick=\"togglePause('"+id+"',"+(paused(c)?'false':'true')+")\">"+(paused(c)?'Reactivar bot':'Responder yo')+"</button>"+
+      "<button class='"+(paused(c)?'':'ghost ')+"sm' onclick=\"togglePause('"+id+"',"+(paused(c)?'false':'true')+")\">"+(paused(c)?'🔔 Que SÍ responda':'🔕 Que NO responda')+"</button>"+
     "</div>"+
     (c.needs_attention?"<div class='att-bar'>⚠️ "+esc(c.attention_reason||'Necesita tu atención')+"</div>":"")+
     "<div class='msgs' id='msgs'>"+(msgs||"<div class='emptychat'>Sin mensajes todavía.</div>")+"</div>"+
